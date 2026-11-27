@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三大营养素</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="营养素">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root {
+    --bg: #f4f4f6;
+    --card: #ffffff;
+    --text: #15171c;
+    --muted: #6b7080;
+    --line: #e3e4e9;
+    --track: #ececf1;
+    --input: #f4f4f6;
+    --over: #d92d20;
+    --carb: #e08a00;
+    --pro: #2f6fe4;
+    --fat: #0f9f6e;
+    --btn-text: #ffffff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d23;
+      --text: #f2f3f5;
+      --muted: #9aa0ad;
+      --line: #2a2e36;
+      --track: #2a2e36;
+      --input: #0f1115;
+      --over: #ff6b5e;
+      --carb: #f5a524;
+      --pro: #5b8ff5;
+      --fat: #2cc08a;
+      --btn-text: #0f1115;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px)
+             calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
+    min-height: 100vh;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 4px 2px 12px;
+  }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; }
+  #date { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .ghost {
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+    border-radius: 12px; font-size: 16px; padding: 10px 14px; min-height: 44px;
+  }
+
+  .card {
+    background: var(--card); border-radius: 18px; padding: 14px 16px 16px;
+    margin-bottom: 12px; border: 1px solid var(--line);
+  }
+  .row1 { display: flex; align-items: baseline; justify-content: space-between; }
+  .name { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .sub { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .left {
+    font-size: 40px; font-weight: 700; line-height: 1.1; margin: 6px 0 10px;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.5px;
+  }
+  .left small { font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .left .lbl { font-size: 16px; font-weight: 500; color: var(--muted); margin-right: 6px; }
+  .card.over .left, .card.over .left small, .card.over .left .lbl { color: var(--over); }
+  .bar { height: 10px; background: var(--track); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--c); border-radius: 99px; transition: width .25s ease; }
+  .card.over .fill { background: var(--over); }
+  .add { display: flex; gap: 10px; margin-top: 14px; }
+  .add input {
+    flex: 1; min-width: 0; font-size: 22px; padding: 0 14px; height: 54px;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--input); color: var(--text);
+    font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none;
+  }
+  .add input:focus { outline: 2px solid var(--c); outline-offset: -1px; }
+  .add button {
+    width: 96px; height: 54px; border: 0; border-radius: 14px; font-size: 20px; font-weight: 700;
+    background: var(--c); color: var(--btn-text);
+  }
+  .add button:active, .actions button:active, .ghost:active { transform: scale(.97); opacity: .85; }
+
+  .actions { display: flex; gap: 10px; margin-top: 4px; }
+  .actions button {
+    flex: 1; height: 56px; border-radius: 14px; font-size: 18px; font-weight: 600;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .actions button:disabled { opacity: .4; }
+  #clear.armed { background: var(--over); color: #fff; border-color: var(--over); }
+  #last { text-align: center; color: var(--muted); font-size: 14px; min-height: 20px; margin: 10px 0 0; }
+
+  /* 目标设置面板 */
+  #sheet {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none;
+    align-items: flex-end; justify-content: center; z-index: 10;
+  }
+  #sheet.open { display: flex; }
+  .panel {
+    background: var(--card); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+  }
+  .panel h2 { font-size: 19px; margin: 0 0 12px; }
+  .panel label {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 17px; padding: 8px 0; border-bottom: 1px solid var(--line);
+  }
+  .panel label input {
+    width: 120px; height: 48px; font-size: 20px; text-align: right; padding: 0 12px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--input); color: var(--text);
+  }
+  .panel .btns { display: flex; gap: 10px; margin-top: 16px; }
+  .panel .btns button { flex: 1; height: 54px; border-radius: 14px; font-size: 18px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .panel .btns .primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px);
+    transform: translateX(-50%); background: var(--text); color: var(--bg);
+    padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; pointer-events: none;
+    transition: opacity .2s; z-index: 20; white-space: nowrap;
+  }
+  #toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>今日摄入</h1>
+      <div id="date"></div>
+    </div>
+    <button class="ghost" id="openGoals" type="button">目标</button>
+  </header>
+
+  <section id="cards"></section>
+
+  <div class="actions">
+    <button id="undo" type="button">撤销上一次</button>
+    <button id="clear" type="button">清零</button>
+  </div>
+  <p id="last"></p>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="goalsTitle">
+  <form class="panel" id="goalsForm">
+    <h2 id="goalsTitle">每日目标（克）</h2>
+    <label>碳水 <input id="g-carb" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label>蛋白质 <input id="g-pro" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label>脂肪 <input id="g-fat" type="text" inputmode="decimal" autocomplete="off"></label>
+    <div class="btns">
+      <button type="button" id="cancelGoals">取消</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'macro-tracker-v1';
+  var ITEMS = [
+    { k: 'carb', name: '碳水' },
+    { k: 'pro',  name: '蛋白质' },
+    { k: 'fat',  name: '脂肪' }
+  ];
+  var DEFAULT_GOALS = { carb: 250, pro: 120, fat: 60 };
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fresh(goals) {
+    return { goals: goals || Object.assign({}, DEFAULT_GOALS), date: today(), totals: { carb: 0, pro: 0, fat: 0 }, log: [] };
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function fmt(n) { n = r1(n); return (Math.abs(n % 1) < 1e-9) ? String(n) : n.toFixed(1); }
+  function parseInput(s) {
+    s = String(s || '').trim().replace(/，|,/g, '.').replace(/。/g, '.');
+    if (!s) return NaN;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  var state;
+  function load() {
+    var s = null;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) s = JSON.parse(raw);
+    } catch (e) { s = null; }
+    if (!s || typeof s !== 'object') s = fresh();
+    var g = s.goals || {}, t = s.totals || {};
+    s.goals = {}; s.totals = {};
+    ITEMS.forEach(function (it) {
+      var gv = num(g[it.k]);
+      s.goals[it.k] = gv > 0 ? gv : DEFAULT_GOALS[it.k];
+      s.totals[it.k] = num(t[it.k]);
+    });
+    if (!Array.isArray(s.log)) s.log = [];
+    if (s.date !== today()) s = fresh(s.goals);
+    return s;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('保存失败（存储不可用）'); }
+  }
+
+  // 生成卡片
+  var cardsEl = document.getElementById('cards');
+  var refs = {};
+  ITEMS.forEach(function (it) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--c', 'var(--' + it.k + ')');
+    card.innerHTML =
+      '<div class="row1"><div class="name"><span class="dot"></span>' + it.name + '</div>' +
+      '<div class="sub"></div></div>' +
+      '<div class="left"></div>' +
+      '<div class="bar"><div class="fill"></div></div>' +
+      '<form class="add" autocomplete="off">' +
+        '<input type="text" inputmode="decimal" enterkeyhint="done" placeholder="克数" aria-label="' + it.name + '克数">' +
+        '<button type="submit">加</button>' +
+      '</form>';
+    cardsEl.appendChild(card);
+    var form = card.querySelector('form');
+    var input = card.querySelector('input');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      add(it, input);
+    });
+    refs[it.k] = { card: card, sub: card.querySelector('.sub'), left: card.querySelector('.left'), fill: card.querySelector('.fill'), input: input };
+  });
+
+  function add(it, input) {
+    checkDate();
+    var g = parseInput(input.value);
+    if (!(g > 0) || g > 5000) {
+      toast('请输入有效克数');
+      input.focus();
+      return;
+    }
+    g = r1(g);
+    state.totals[it.k] = r1(state.totals[it.k] + g);
+    state.log.push({ k: it.k, g: g });
+    if (state.log.length > 200) state.log.shift();
+    save();
+    input.value = '';
+    input.blur();
+    render();
+    setLast(it.name + ' +' + fmt(g) + 'g');
+  }
+
+  function render() {
+    var d = new Date();
+    var wk = '日一二三四五六'.charAt(d.getDay());
+    document.getElementById('date').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + wk;
+    ITEMS.forEach(function (it) {
+      var r = refs[it.k];
+      var goal = state.goals[it.k], eaten = state.totals[it.k];
+      var rest = r1(goal - eaten);
+      var over = rest < 0;
+      r.card.classList.toggle('over', over);
+      r.left.innerHTML = over
+        ? '<span class="lbl">已超</span>' + fmt(-rest) + '<small>g</small>'
+        : '<span class="lbl">还剩</span>' + fmt(rest) + '<small>g</small>';
+      r.sub.textContent = '已吃 ' + fmt(eaten) + ' / ' + fmt(goal) + 'g';
+      var pct = goal > 0 ? Math.min(100, eaten / goal * 100) : 0;
+      r.fill.style.width = pct + '%';
+    });
+    document.getElementById('undo').disabled = state.log.length === 0;
+  }
+
+  // 撤销
+  document.getElementById('undo').addEventListener('click', function () {
+    checkDate();
+    var e = state.log.pop();
+    if (!e) return;
+    state.totals[e.k] = Math.max(0, r1(state.totals[e.k] - e.g));
+    save(); render();
+    var name = ITEMS.filter(function (i) { return i.k === e.k; })[0].name;
+    setLast('已撤销：' + name + ' +' + fmt(e.g) + 'g');
+  });
+
+  // 清零（点两次确认）
+  var clearBtn = document.getElementById('clear'), armTimer = null;
+  function disarm() { clearBtn.classList.remove('armed'); clearBtn.textContent = '清零'; armTimer = null; }
+  clearBtn.addEventListener('click', function () {
+    if (!clearBtn.classList.contains('armed')) {
+      clearBtn.classList.add('armed');
+      clearBtn.textContent = '再点一次确认';
+      armTimer = setTimeout(disarm, 3000);
+      return;
+    }
+    clearTimeout(armTimer); disarm();
+    state = fresh(state.goals);
+    save(); render();
+    setLast('已清零');
+  });
+
+  // 目标设置
+  var sheet = document.getElementById('sheet');
+  function openGoals() {
+    ITEMS.forEach(function (it) { document.getElementById('g-' + it.k).value = fmt(state.goals[it.k]); });
+    sheet.classList.add('open');
+  }
+  function closeGoals() {
+    document.activeElement && document.activeElement.blur();
+    sheet.classList.remove('open');
+  }
+  document.getElementById('openGoals').addEventListener('click', openGoals);
+  document.getElementById('cancelGoals').addEventListener('click', closeGoals);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeGoals(); });
+  document.getElementById('goalsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var next = {};
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i], v = parseInput(document.getElementById('g-' + it.k).value);
+      if (!(v > 0) || v > 5000) { toast(it.name + '目标无效'); return; }
+      next[it.k] = r1(v);
+    }
+    state.goals = next;
+    save(); render(); closeGoals();
+    toast('目标已保存');
+  });
+
+  // 跨天自动清零
+  function checkDate() {
+    if (state.date !== today()) {
+      state = fresh(state.goals);
+      save(); render();
+      setLast('新的一天，已自动清零');
+    }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkDate(); });
+  window.addEventListener('pageshow', checkDate);
+  window.addEventListener('focus', checkDate);
+  setInterval(checkDate, 60 * 1000);
+
+  var lastEl = document.getElementById('last');
+  function setLast(t) { lastEl.textContent = t; }
+
+  var toastEl = document.getElementById('toast'), toastTimer;
+  function toast(t) {
+    toastEl.textContent = t;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1600);
+  }
+
+  state = load();
+  save();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
